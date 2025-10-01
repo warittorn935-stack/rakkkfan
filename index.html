@@ -1,0 +1,689 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Month 4 - Timeline</title>
+    <link rel="icon" type="image/png" href="pg/logo.png">
+    <style>
+        body {
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0;
+            padding: 0;
+            background: linear-gradient(135deg, #fff8f0 0%, #ffeee6 100%);
+            min-height: 100vh;
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 60px;
+            padding: 40px 0;
+        }
+
+        .header h1 {
+            font-size: 3.5rem;
+            color: #ff4d6d;
+            margin: 0;
+            font-weight: 300;
+            letter-spacing: 2px;
+            text-shadow: 0 2px 4px rgba(255, 77, 109, 0.1);
+        }
+
+        .timeline {
+            position: relative;
+            max-width: 900px;
+            margin: 0 auto;
+        }
+
+        .timeline::before {
+            content: '';
+            position: absolute;
+            left: 50%;
+            top: 0;
+            bottom: 0;
+            width: 2px;
+            background: linear-gradient(to bottom, #ff4d6d, #ffb3c1);
+            transform: translateX(-50%);
+            z-index: 1;
+        }
+
+        .timeline-event {
+            display: flex;
+            margin-bottom: 80px;
+            position: relative;
+            opacity: 0;
+            transform: translateY(30px);
+            transition: all 0.8s ease-out;
+        }
+
+        .timeline-event.animate {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .timeline-event:nth-child(even) {
+            flex-direction: row-reverse;
+        }
+
+        .timeline-date {
+            flex: 1;
+            padding: 20px 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .timeline-event:nth-child(odd) .timeline-date {
+            justify-content: flex-end;
+            text-align: right;
+        }
+
+        .timeline-event:nth-child(even) .timeline-date {
+            justify-content: flex-start;
+            text-align: left;
+        }
+
+        .date-text {
+            font-size: 1.8rem;
+            font-weight: bold;
+            color: #ff4d6d;
+            background: white;
+            padding: 15px 25px;
+            border-radius: 25px;
+            box-shadow: 0 4px 15px rgba(255, 77, 109, 0.2);
+            border: 2px solid #ff4d6d;
+            position: relative;
+            z-index: 2;
+        }
+
+        .timeline-content {
+            flex: 1;
+            padding: 20px 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .media-container {
+            width: 100%;
+            max-width: 400px;
+            border-radius: 20px;
+            overflow: hidden;
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15);
+            transition: transform 0.3s ease;
+        }
+
+        .media-container:hover {
+            transform: scale(1.05);
+        }
+
+        .media-container img,
+        .media-container video {
+            width: 100%;
+            height: 250px;
+            object-fit: cover;
+            display: block;
+        }
+
+        .timeline-dot {
+            position: absolute;
+            left: 50%;
+            top: 50%;
+            width: 20px;
+            height: 20px;
+            background: #ff4d6d;
+            border: 4px solid white;
+            border-radius: 50%;
+            transform: translate(-50%, -50%);
+            z-index: 3;
+            box-shadow: 0 0 0 4px rgba(255, 77, 109, 0.2);
+        }
+
+        .footer {
+            height: 100px;
+            margin-top: 60px;
+        }
+
+        /* Modal Styles */
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.8);
+            backdrop-filter: blur(5px);
+        }
+
+        .modal-content {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: white;
+            padding: 30px;
+            border-radius: 20px;
+            max-width: 500px;
+            width: 90%;
+            max-height: 80vh;
+            overflow-y: auto;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            border-bottom: 2px solid #ff4d6d;
+            padding-bottom: 15px;
+        }
+
+        .modal-title {
+            color: #ff4d6d;
+            font-size: 1.5rem;
+            font-weight: bold;
+            margin: 0;
+        }
+
+        .close-btn {
+            background: none;
+            border: none;
+            font-size: 2rem;
+            color: #ff4d6d;
+            cursor: pointer;
+            padding: 0;
+            width: 30px;
+            height: 30px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+            transition: background-color 0.3s ease;
+        }
+
+        .close-btn:hover {
+            background-color: #ff4d6d;
+            color: white;
+        }
+
+        .modal-image {
+            width: 100%;
+            border-radius: 15px;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        .modal-description {
+            color: #333;
+            font-size: 1.1rem;
+            line-height: 1.6;
+            text-align: left;
+        }
+
+        .media-container {
+            width: 100%;
+            max-width: 400px;
+            border-radius: 20px;
+            overflow: hidden;
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15);
+            transition: transform 0.3s ease;
+            cursor: pointer;
+        }
+
+
+
+        .media-container img,
+        .media-container video {
+            width: 100%;
+            height: 250px;
+            object-fit: cover;
+            display: block;
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                padding: 15px;
+            }
+
+            .header h1 {
+                font-size: 2.5rem;
+            }
+
+            .timeline::before {
+                left: 30px;
+            }
+
+            .timeline-event {
+                flex-direction: column !important;
+                margin-bottom: 60px;
+                margin-left: 60px;
+            }
+
+            .timeline-event:nth-child(even) {
+                flex-direction: column !important;
+            }
+
+            .timeline-date {
+                padding: 10px 0;
+                justify-content: flex-start !important;
+                text-align: left !important;
+            }
+
+            .date-text {
+                font-size: 1.4rem;
+                padding: 10px 20px;
+            }
+
+            .timeline-content {
+                padding: 10px 0;
+                justify-content: flex-start !important;
+            }
+
+            .media-container {
+                max-width: 100%;
+            }
+
+            .timeline-dot {
+                left: 30px;
+            }
+        }
+    </style>
+</head>
+<body>
+ <body>
+<body>
+    <!-- ปุ่มเริ่มเพลง -->
+    <div class="text-center my-8">
+        <button 
+            id="startMusicBtn"
+            class="px-6 py-3 bg-pink-500 text-white rounded-full hover:bg-pink-600 transition">
+            คลิกเพื่อเริ่มเพลง
+        </button>
+    </div>
+
+    <!-- เพลงเบื้องหลัง -->
+    <audio id="bgMusic" loop>
+        <source src="music/เพลงรัก.mp3" type="audio/mpeg">
+        Your browser does not support the audio element.
+    </audio>
+
+    <script>
+        const bgMusic = document.getElementById('bgMusic');
+        bgMusic.volume = 0.20; // ลดเสียงให้คลอ ๆ
+
+        const startBtn = document.getElementById('startMusicBtn');
+        startBtn.addEventListener('click', function() {
+            bgMusic.play();
+            // ซ่อนปุ่มหลังจากเริ่มเพลง
+            startBtn.style.display = 'none';
+        });
+    </script>
+</body>
+
+    <div class="container">
+        <div class="header">
+            <h1>month 4</h1>
+        </div>
+
+        <div class="timeline">
+            <div class="timeline-event">
+                <div class="timeline-date">
+                    <div class="date-text">6 มิ.ย. 68</div>
+                </div>
+                <div class="timeline-content">
+                    <div class="media-container" onclick="openModal('modal0')">
+                        <img src="pg/6มิย.jpeg" style="width:100%; max-width:600px; height:auto;">
+                    </div>
+                </div>
+                <div class="timeline-dot"></div>
+            </div>
+
+            <div class="timeline-event">
+                <div class="timeline-date">
+                    <div class="date-text">9 มิ.ย. 68</div>
+                </div>
+                <div class="timeline-content">
+                    <div class="media-container" onclick="openModal('modal1')">
+                        <img src="pg/9มิ.ย68.jpg" style="width:100%; max-width:600px; height:auto;">
+                    </div>
+                </div>
+                <div class="timeline-dot"></div>
+            </div>
+
+            <div class="timeline-event">
+                <div class="timeline-date">
+                    <div class="date-text">21 มิ.ย. 68</div>
+                </div>
+                <div class="timeline-content">
+                    <div class="media-container" onclick="openModal('modal2')">
+                        <img src="pg/21มิ.ย.68.jpg" style="width:100%; max-width:600px; height:auto;">
+                    </div>
+                </div>
+                <div class="timeline-dot"></div>
+            </div>
+
+            <div class="timeline-event">
+                <div class="timeline-date">
+                    <div class="date-text">21 มิ.ย. 68</div>
+                </div>
+                <div class="timeline-content">
+                    <div class="media-container" onclick="openModal('modal3')">
+                        <img src="pg/21มิย68.jpg" style="width:100%; max-width:600px; height:auto;">
+                    </div>
+                </div>
+                <div class="timeline-dot"></div>
+            </div>
+
+            <div class="timeline-event">
+                <div class="timeline-date">
+                    <div class="date-text">20 ก.ค. 68</div>
+                </div>
+                <div class="timeline-content">
+                    <div class="media-container" onclick="openModal('modal4')">
+                        <img src="pg/20กค.jpg" style="width:100%; max-width:600px; height:auto;">
+                    </div>
+                </div>
+                <div class="timeline-dot"></div>
+            </div>
+
+            <div class="timeline-event">
+                <div class="timeline-date">
+                    <div class="date-text">4 ก.ย. 68</div>
+                </div>
+                <div class="timeline-content">
+                    <div class="media-container" onclick="openModal('modal5')">
+                        <video 
+    src="pg/4กใย.mp4" 
+    controls 
+    onerror="this.src=''; this.style.display='none';"
+    style="width:100%; max-width:600px; height:auto; display:block; margin:0 auto;">
+</video>
+
+                    </div>
+                </div>
+                <div class="timeline-dot"></div>
+            </div>
+        </div>
+
+        <div class="footer"></div>
+    </div>
+
+    <!-- Modal 0 -->
+    <div id="modal0" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 class="modal-title">วันที่เจอกันครั้งแรกแล้วก็วันครบรอบบบ 🐽🐽 </h2>
+                <button class="close-btn" onclick="closeModal('modal0')">&times;</button>
+            </div>
+                 <img src="pg/6มิย.jpeg" alt="เจอแันครั้งแรก" width="200">
+                <defs>
+                    <linearGradient id="libraryGradient2" x1="0%" y1="0%" x2="0%" y2="100%">
+                        <stop offset="0%" style="stop-color:#F5F5DC;stop-opacity:1" />
+                        <stop offset="100%" style="stop-color:#DDD8C7;stop-opacity:1" />
+                    </linearGradient>
+                </defs>
+                <rect width="400" height="250" fill="url(#libraryGradient2)"/>
+                <rect x="50" y="80" width="300" height="120" fill="#8B4513" rx="5"/>
+                <rect x="70" y="100" width="15" height="80" fill="#654321"/>
+                <rect x="90" y="100" width="15" height="80" fill="#654321"/>
+                <rect x="110" y="100" width="15" height="80" fill="#654321"/>
+                <rect x="130" y="100" width="15" height="80" fill="#654321"/>
+                <rect x="150" y="100" width="15" height="80" fill="#654321"/>
+                <rect x="200" y="120" width="80" height="60" fill="#FFFFFF" rx="3"/>
+                <rect x="210" y="130" width="60" height="3" fill="#333333"/>
+                <rect x="210" y="140" width="50" height="3" fill="#333333"/>
+                <rect x="210" y="150" width="55" height="3" fill="#333333"/>
+                <circle cx="350" cy="60" r="15" fill="#FFD700"/>
+            </svg>
+            <div class="modal-description">
+                วันนี้เป็นวันที่ดีมากนะเป็นวันที่เค้าได้เจอเธอครั้งแรกมันทำให้เค้ารู้สึกว่า
+                <br><br>
+                เค้าเจอคนที่สามารถไปกับเค้าได้เข้ากับเข้าได้
+                <br><br>
+                และวันนี้ก็เป็นวันที่เข้าเลี้ยงเธอวันแรกกกกด้วยยย 🐽🐽
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal 1 -->
+    <div id="modal1" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 class="modal-title">ไปกินน้ำแข็งใสสสสส 🌸</h2>
+                <button class="close-btn" onclick="closeModal('modal1')">&times;</button>
+            </div>
+              <img src="pg/9มิ.ย68.jpg" alt="เจอแันครั้งแรก" width="200">
+
+                <defs>
+                    <linearGradient id="parkGradient2" x1="0%" y1="0%" x2="0%" y2="100%">
+                        <stop offset="0%" style="stop-color:#87CEEB;stop-opacity:1" />
+                        <stop offset="100%" style="stop-color:#E0F6FF;stop-opacity:1" />
+                    </linearGradient>
+                </defs>
+                <rect width="400" height="250" fill="url(#parkGradient2)"/>
+                <circle cx="350" cy="60" r="25" fill="#FFD700"/>
+                <path d="M0 180 Q200 160 400 180 L400 250 L0 250 Z" fill="#90EE90"/>
+                <ellipse cx="100" cy="200" rx="40" ry="15" fill="#FF69B4" opacity="0.8"/>
+                <ellipse cx="300" cy="190" rx="35" ry="12" fill="#FF1493" opacity="0.7"/>
+                <ellipse cx="200" cy="195" rx="30" ry="10" fill="#FFB6C1" opacity="0.9"/>
+                <rect x="50" y="140" width="8" height="40" fill="#8B4513"/>
+                <circle cx="54" cy="130" r="20" fill="#228B22"/>
+            </svg>
+            <div class="modal-description">
+                เป็นการกินน้ำแข็งใสกับแฟนครั้งแรก
+                <br><br>
+                เพราะปกติไม่เคยมากินแบบนี้เค้าได้กินแต่ที่บ้าน ห้้าห้้าห้้าาา
+                <br><br>
+                เธอรู้มั้ยปกติเค้าไม่ชอบกินนะแต่เค้าได้กินด้วยวันนั้นเค้ารู้สึกว่ามันอร่อยมากกกกเลยนะ💕
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal 2 -->
+    <div id="modal2" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 class="modal-title">ขี่รถเล่นด้วยกันแบบไม่ใช่วันไปเรียนนน </h2>
+                <button class="close-btn" onclick="closeModal('modal2')">&times;</button>
+            </div>
+            <img src="pg/21มิ.ย.68.jpg" alt="เจอแันครั้งแรก" width="200">
+
+                <defs>
+                    <linearGradient id="cafeGradient2" x1="0%" y1="0%" x2="100%" y2="0%">
+                        <stop offset="0%" style="stop-color:#F4A460;stop-opacity:1" />
+                        <stop offset="100%" style="stop-color:#DEB887;stop-opacity:1" />
+                    </linearGradient>
+                </defs>
+                <rect width="400" height="250" fill="url(#cafeGradient2)"/>
+                <rect x="100" y="80" width="200" height="120" fill="#8B4513" rx="10"/>
+                <rect x="120" y="100" width="50" height="80" fill="#654321"/>
+                <rect x="230" y="100" width="50" height="80" fill="#654321"/>
+                <circle cx="200" cy="140" r="30" fill="#FFFFFF"/>
+                <circle cx="200" cy="140" r="25" fill="#8B4513"/>
+                <rect x="190" y="120" width="20" height="8" fill="#FFFFFF"/>
+            </svg>
+            <div class="modal-description">
+               หนีตามผู้ชาย day 1 555555หยอกกกก
+                <br><br>
+                เป็นครั้งแรกอีกแล้วนะคร้าบที่ได้ออกมาขี่รถเล่นแบบนี้กับแฟน
+                <br><br>
+                เป็นการออกจากบ้านแล้วกลับดึกครั้งแรกกกดีนะไม่โดนด่า 🤣🤣
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal 3 -->
+    <div id="modal3" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 class="modal-title">ไปล้างรถด้วย</h2>
+                <button class="close-btn" onclick="closeModal('modal3')">&times;</button>
+            </div>
+            <img src="pg/21มิย68.jpg" alt="เจอแันครั้งแรก" width="200">
+                <defs>
+                    <linearGradient id="beachGradient2" x1="0%" y1="0%" x2="0%" y2="100%">
+                        <stop offset="0%" style="stop-color:#87CEEB;stop-opacity:1" />
+                        <stop offset="50%" style="stop-color:#4682B4;stop-opacity:1" />
+                        <stop offset="100%" style="stop-color:#F0E68C;stop-opacity:1" />
+                    </linearGradient>
+                </defs>
+                <rect width="400" height="250" fill="url(#beachGradient2)"/>
+                <circle cx="80" cy="60" r="30" fill="#FFD700"/>
+                <path d="M0 180 Q200 170 400 180 L400 250 L0 250 Z" fill="#F0E68C"/>
+                <ellipse cx="150" cy="200" rx="20" ry="8" fill="#FF6347"/>
+                <ellipse cx="250" cy="205" rx="25" ry="10" fill="#FF4500"/>
+                <path d="M50 160 Q200 150 350 160" stroke="#4682B4" stroke-width="3" fill="none"/>
+            </svg>
+            <div class="modal-description">
+                เป็นวันเดียวกันเลยที่หนีตา่มผช 555555555
+                <br><br>
+                ที่เอารูปนี้มาเพราะเค้าชอบนะ
+                <br><br>
+                ชอบมุมที่เธอถ่ายชอบการแต่งตัวเธอวันนั้นมันสวยมากกากากากากาก
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal 4 -->
+    <div id="modal4" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 class="modal-title">ไปดูหนังด้วยกันนน 👻👻</h2>
+                <button class="close-btn" onclick="closeModal('modal4')">&times;</button>
+            </div>
+            <img src="pg/20กค.jpg" alt="เจอแันครั้งแรก" width="200">
+                <defs>
+                    <linearGradient id="mountainGradient2" x1="0%" y1="0%" x2="0%" y2="100%">
+                        <stop offset="0%" style="stop-color:#87CEEB;stop-opacity:1" />
+                        <stop offset="100%" style="stop-color:#E0F6FF;stop-opacity:1" />
+                    </linearGradient>
+                </defs>
+                <rect width="400" height="250" fill="url(#mountainGradient2)"/>
+                <polygon points="50,200 150,100 250,200" fill="#8B7355"/>
+                <polygon points="200,200 300,80 400,200" fill="#A0522D"/>
+                <polygon points="280,80 320,60 360,80" fill="#FFFFFF"/>
+                <circle cx="350" cy="50" r="20" fill="#FFD700"/>
+                <path d="M0 200 L400 200 L400 250 L0 250 Z" fill="#228B22"/>
+            </svg>
+            <div class="modal-description">
+                จำได้เลยยยยยยเรื่อง คายอ้ออออ สนุกม๊ากกกกกหมายถึงมือเธอ
+                <br><br>
+                หยอกๆ55555 ได้ไปดูหนังด้วยครั้งที่มีความสุขมากกกก
+                <br><br>
+                ได้รูปน่ารักๆเต็มเครื่องเยยยยยย มีความสุขมากกอีกวันนึง
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal 5 -->
+    <div id="modal5" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 class="modal-title">ลูกหมา & ลูกแมว ตกน้ำ</h2>
+                <button class="close-btn" onclick="closeModal('modal5')">&times;</button>
+            </div>
+           <video 
+    src="pg/4กใย.mp4" 
+    controls 
+    onerror="this.src=''; this.style.display='none';"
+    style="width:100%; max-width:200px; height:auto; display:block; margin:0;">
+</video>
+
+
+                <rect width="400" height="250" fill="#2C3E50"/>
+                <rect x="50" y="50" width="300" height="150" rx="10" fill="#34495E"/>
+                <polygon points="180,100 220,100 200,130" fill="#E74C3C"/>
+                <circle cx="200" cy="125" r="40" fill="none" stroke="#E74C3C" stroke-width="3"/>
+                <rect x="170" y="180" width="60" height="8" rx="4" fill="#BDC3C7"/>
+                <rect x="170" y="195" width="40" height="6" rx="3" fill="#95A5A6"/>
+            </svg>
+            <div class="modal-description">
+                ที่เอาคลิปนี้มาเพราะชอบ 55555555
+                <br><br>
+                ตั้งแต่เกิดมาเคยตากฝนแค่กับพ่อ อันนี้ครั้งแรกอีกแล้วววววววววกับแฟนคนนี้เนี่ยยย
+                <br><br>
+                เค้าอยากขอบคุณเธอมากกกกกที่เกิดมาน่ารักให้เค้าชอบนะ 😘😘
+                <br><br>
+                <em> </em>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Intersection Observer สำหรับ animation
+        const observerOptions = {
+            threshold: 0.3,
+            rootMargin: '0px 0px -50px 0px'
+        };
+
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach((entry, index) => {
+                if (entry.isIntersecting) {
+                    setTimeout(() => {
+                        entry.target.classList.add('animate');
+                    }, index * 200); // delay แต่ละ event
+                }
+            });
+        }, observerOptions);
+
+        // เริ่ม observe ทุก timeline event
+        document.addEventListener('DOMContentLoaded', () => {
+            const timelineEvents = document.querySelectorAll('.timeline-event');
+            timelineEvents.forEach(event => {
+                observer.observe(event);
+            });
+        });
+
+        // เพิ่ม smooth scrolling
+        document.documentElement.style.scrollBehavior = 'smooth';
+
+
+
+        // Modal functions
+        function openModal(modalId) {
+            document.getElementById(modalId).style.display = 'block';
+            document.body.style.overflow = 'hidden'; // ป้องกันการเลื่อนหน้าเว็บ
+        }
+
+        function closeModal(modalId) {
+            document.getElementById(modalId).style.display = 'none';
+            document.body.style.overflow = 'auto'; // คืนค่าการเลื่อนหน้าเว็บ
+        }
+
+        // ปิด modal เมื่อคลิกนอกพื้นที่
+        window.onclick = function(event) {
+            const modals = document.querySelectorAll('.modal');
+            modals.forEach(modal => {
+                if (event.target === modal) {
+                    modal.style.display = 'none';
+                    document.body.style.overflow = 'auto';
+                }
+            });
+        }
+
+        // ปิด modal เมื่อกด ESC
+        document.addEventListener('keydown', function(event) {
+            if (event.key === 'Escape') {
+                const modals = document.querySelectorAll('.modal');
+                modals.forEach(modal => {
+                    if (modal.style.display === 'block') {
+                        modal.style.display = 'none';
+                        document.body.style.overflow = 'auto';
+                    }
+                });
+            }
+        });
+    </script>
+<script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'987a7db360064d99',t:'MTc1OTMwNjMwNC4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
